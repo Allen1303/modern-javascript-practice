@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Exercise 5 — Variables & Syntax Capstone</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d27;
+    --surface-2: #22263a;
+    --border: rgba(255,255,255,0.08);
+    --border-focus: #6c63ff;
+    --accent: #6c63ff;
+    --accent-dim: rgba(108,99,255,0.15);
+    --success: #22c97d;
+    --success-dim: rgba(34,201,125,0.12);
+    --error: #f45c6e;
+    --error-dim: rgba(244,92,110,0.12);
+    --warn: #f5a623;
+    --warn-dim: rgba(245,166,35,0.12);
+    --text: #e8e9f0;
+    --text-muted: #7b7f9e;
+    --text-dim: #4a4f6a;
+    --mono: 'JetBrains Mono', 'Fira Code', monospace;
+    --sans: 'Inter', system-ui, sans-serif;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    min-height: 100vh;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 2rem 1rem 4rem;
+  }
+  .layout {
+    width: 100%;
+    max-width: 820px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    align-items: start;
+  }
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+  .panel-header {
+    padding: 1rem 1.25rem 0.75rem;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .dot { width: 9px; height: 9px; border-radius: 50%; }
+  .dot-r { background: #f45c6e; }
+  .dot-y { background: #f5a623; }
+  .dot-g { background: #22c97d; }
+  .panel-title {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-left: 6px;
+  }
+  .panel-body { padding: 1.25rem; }
+
+  /* ---- Form ---- */
+  .field { margin-bottom: 1rem; }
+  label {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+  }
+  input, select {
+    width: 100%;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text);
+    font-size: 14px;
+    font-family: var(--sans);
+    padding: 9px 12px;
+    transition: border-color 0.15s, box-shadow 0.15s;
+    outline: none;
+  }
+  input:focus, select:focus {
+    border-color: var(--border-focus);
+    box-shadow: 0 0 0 3px rgba(108,99,255,0.18);
+  }
+  input.valid   { border-color: var(--success); }
+  input.invalid { border-color: var(--error); }
+  .field-hint {
+    font-size: 11px;
+    margin-top: 5px;
+    min-height: 16px;
+    transition: color 0.2s;
+  }
+  .field-hint.ok  { color: var(--success); }
+  .field-hint.err { color: var(--error); }
+  .field-hint.info { color: var(--text-muted); }
+  .btn {
+    width: 100%;
+    background: var(--accent);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 600;
+    border: none;
+    border-radius: var(--radius);
+    padding: 11px;
+    cursor: pointer;
+    letter-spacing: 0.03em;
+    transition: opacity 0.15s, transform 0.1s;
+  }
+  .btn:hover { opacity: 0.88; }
+  .btn:active { transform: scale(0.98); }
+  .btn:disabled { opacity: 0.35; cursor: not-allowed; transform: none; }
+
+  /* ---- Console panel ---- */
+  .console-body {
+    padding: 0;
+    font-family: var(--mono);
+    font-size: 12px;
+    min-height: 300px;
+    max-height: 480px;
+    overflow-y: auto;
+  }
+  .log-line {
+    padding: 5px 1.25rem;
+    border-bottom: 1px solid rgba(255,255,255,0.03);
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .log-line:last-child { border-bottom: none; }
+  .log-tag {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    padding: 1px 6px;
+    border-radius: 4px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .tag-typeof { background: var(--accent-dim); color: var(--accent); }
+  .tag-scope  { background: rgba(245,166,35,0.15); color: var(--warn); }
+  .tag-error  { background: var(--error-dim); color: var(--error); }
+  .tag-ok     { background: var(--success-dim); color: var(--success); }
+  .tag-info   { background: rgba(255,255,255,0.06); color: var(--text-muted); }
+  .log-msg { color: var(--text); line-height: 1.5; word-break: break-word; }
+  .log-val { color: #c3c7e8; }
+
+  /* ---- User card ---- */
+  .user-card {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1rem;
+    margin-top: 1rem;
+    display: none;
+  }
+  .user-card.show { display: block; }
+  .uc-avatar {
+    width: 44px; height: 44px; border-radius: 50%;
+    background: var(--accent-dim);
+    border: 2px solid var(--accent);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; font-weight: 700; color: var(--accent);
+    margin-bottom: 10px;
+  }
+  .uc-name { font-size: 15px; font-weight: 600; margin-bottom: 2px; }
+  .uc-row { font-size: 12px; color: var(--text-muted); margin-top: 4px; display: flex; gap: 6px; }
+  .uc-badge {
+    font-size: 10px; font-weight: 700; letter-spacing: 0.08em;
+    padding: 2px 7px; border-radius: 4px;
+  }
+  .badge-type { background: var(--accent-dim); color: var(--accent); }
+  .badge-scope { background: rgba(245,166,35,0.12); color: var(--warn); }
+
+  /* ---- Concept strip ---- */
+  .concept-strip {
+    grid-column: 1 / -1;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .concept-chip {
+    font-size: 11px; font-weight: 600; letter-spacing: 0.08em;
+    padding: 5px 11px; border-radius: 20px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-muted);
+    transition: all 0.2s;
+  }
+  .concept-chip.lit { border-color: var(--accent); color: var(--accent); background: var(--accent-dim); }
+</style>
+</head>
+<body>
+
+<!--
+  ╔══════════════════════════════════════════════════════════════╗
+  ║  EXERCISE 5 — CAPSTONE: User Registration Mini App          ║
+  ║                                                              ║
+  ║  OBJECTIVE                                                   ║
+  ║  Implement the four JavaScript functions below so the        ║
+  ║  registration form works end-to-end. Each function targets   ║
+  ║  a concept from exercises 1–4.                               ║
+  ║                                                              ║
+  ║  When you complete a function correctly the console panel    ║
+  ║  on the right will show live output confirming it works.     ║
+  ║  Submitting a valid form renders the User Card at the        ║
+  ║  bottom of the console panel.                                ║
+  ╚══════════════════════════════════════════════════════════════╝
+
+  HOW TO WORK ON THIS FILE
+  ────────────────────────
+  Open in your browser (file:// is fine — no server needed).
+  Edit the four functions in the <script> section at the bottom.
+  Save → refresh to see your changes reflected in real time.
+
+  THE FOUR FUNCTIONS YOU MUST IMPLEMENT
+  ──────────────────────────────────────
+  1. getTypeInfo(value)         → Exercise 1 & 2: typeof + type quirks
+  2. validateField(name, value) → Exercise 3: control flow + ternary + ??
+  3. parseUserAge(raw)          → Exercise 4: try/catch + type coercion
+  4. createUserRecord(data)     → Exercises 1–4: const/let, validation,
+                                  exceptions, returns a final user object
+-->
+
+<div class="layout">
+
+  <!-- Concept chips row -->
+  <div class="concept-strip" id="chips">
+    <div class="concept-chip" data-concept="typeof">typeof</div>
+    <div class="concept-chip" data-concept="const-let">const / let</div>
+    <div class="concept-chip" data-concept="ternary">ternary</div>
+    <div class="concept-chip" data-concept="nullish">??</div>
+    <div class="concept-chip" data-concept="trycatch">try/catch</div>
+    <div class="concept-chip" data-concept="scope">block scope</div>
+    <div class="concept-chip" data-concept="coercion">type coercion</div>
+    <div class="concept-chip" data-concept="throw">throw</div>
+  </div>
+
+  <!-- Left: Registration Form -->
+  <div class="panel">
+    <div class="panel-header">
+      <div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div>
+      <span class="panel-title">Registration Form</span>
+    </div>
+    <div class="panel-body">
+
+      <div class="field">
+        <label for="f-username">Username</label>
+        <input type="text" id="f-username" placeholder="allen_dev" autocomplete="off" />
+        <div class="field-hint info" id="h-username">3–20 characters, letters/numbers/underscore</div>
+      </div>
+
+      <div class="field">
+        <label for="f-email">Email</label>
+        <input type="text" id="f-email" placeholder="you@example.com" autocomplete="off" />
+        <div class="field-hint info" id="h-email">Must contain @ and a domain</div>
+      </div>
+
+      <div class="field">
+        <label for="f-age">Age</label>
+        <input type="text" id="f-age" placeholder="28" autocomplete="off" />
+        <div class="field-hint info" id="h-age">Must be a number between 13 and 120</div>
+      </div>
+
+      <div class="field">
+        <label for="f-role">Role</label>
+        <select id="f-role">
+          <option value="">— select —</option>
+          <option value="developer">Developer</option>
+          <option value="designer">Designer</option>
+          <option value="manager">Manager</option>
+          <option value="other">Other</option>
+        </select>
+        <div class="field-hint info" id="h-role">Required</div>
+      </div>
+
+      <button class="btn" id="btn-submit" disabled>Create Account</button>
+    </div>
+  </div>
+
+  <!-- Right: Console Output -->
+  <div class="panel">
+    <div class="panel-header">
+      <div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div>
+      <span class="panel-title">Console Output</span>
+    </div>
+    <div class="console-body" id="console-out">
+      <div class="log-line">
+        <span class="log-tag tag-info">INFO</span>
+        <span class="log-msg">Waiting for input… implement the four functions below.</span>
+      </div>
+    </div>
+
+    <!-- User card renders here on success -->
+    <div style="padding: 0 1.25rem 1.25rem;">
+      <div class="user-card" id="user-card">
+        <div class="uc-avatar" id="uc-initials">?</div>
+        <div class="uc-name"  id="uc-name">—</div>
+        <div class="uc-row"><span style="color:var(--text-dim)">email</span> <span id="uc-email">—</span></div>
+        <div class="uc-row"><span style="color:var(--text-dim)">age</span>   <span id="uc-age">—</span></div>
+        <div class="uc-row" style="margin-top:8px; gap:6px;">
+          <span class="uc-badge badge-type" id="uc-type-badge">string</span>
+          <span class="uc-badge badge-scope" id="uc-scope-badge">const</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /layout -->
+
+<script>
+// ================================================================
+//  YOUR CODE LIVES IN THIS SCRIPT BLOCK
+//  The four functions below are stubs — implement each one.
+//  The UI wires everything up automatically once they work.
+// ================================================================
+
+
+// ----------------------------------------------------------------
+// FUNCTION 1 — getTypeInfo(value)
+//
+// CONCEPTS: typeof operator, type quirks (null, NaN, arrays)
+//
+// Returns an object describing the value:
+//   { type: string, isNull: bool, isNaN: bool, isArray: bool }
+//
+// Rules:
+//   • type    → use typeof
+//   • isNull  → true only when value is strictly null
+//   • isNaN   → true only when value is the NaN value
+//                 (remember: NaN !== NaN — use a built-in)
+//   • isArray → true when value is an array
+//                 (typeof [] is "object" — how do you tell it apart?)
+//
+// EXPECTED:
+//   getTypeInfo("hello")    → { type:"string",    isNull:false, isNaN:false, isArray:false }
+//   getTypeInfo(42)         → { type:"number",    isNull:false, isNaN:false, isArray:false }
+//   getTypeInfo(null)       → { type:"object",    isNull:true,  isNaN:false, isArray:false }
+//   getTypeInfo(NaN)        → { type:"number",    isNull:false, isNaN:true,  isArray:false }
+//   getTypeInfo([1,2,3])    → { type:"object",    isNull:false, isNaN:false, isArray:true  }
+// ----------------------------------------------------------------
+function getTypeInfo(value) {
+  // YOUR CODE HERE
+  return {};
+}
+
+
+// ----------------------------------------------------------------
+// FUNCTION 2 — validateField(fieldName, value)
+//
+// CONCEPTS: if/else, ternary, ??, block scope, const/let
+//
+// Validates a single form field. Returns:
+//   { valid: bool, message: string }
+//
+// Rules per field:
+//   "username" → non-empty, 3–20 chars, only /^[a-zA-Z0-9_]+$/
+//   "email"    → must include "@" and a "." after the "@"
+//   "age"      → see parseUserAge() — must parse to a valid number 13–120
+//   "role"     → must not be empty string
+//
+// HINTS:
+//   • Use const inside if blocks — they are block-scoped ✓
+//   • The message when valid should describe what was accepted, e.g.
+//     "Username looks good!" or use ?? to provide a default message.
+//   • For age validation, call parseUserAge() and handle the result.
+//
+// EXPECTED:
+//   validateField("username", "allen_dev") → { valid:true, message:"Username looks good!" }
+//   validateField("username", "x")         → { valid:false, message:"Must be 3–20 characters" }
+//   validateField("email", "a@b.com")      → { valid:true, message:"Email looks good!" }
+//   validateField("email", "notanemail")   → { valid:false, message:"Must include @ and a domain" }
+// ----------------------------------------------------------------
+function validateField(fieldName, value) {
+  // YOUR CODE HERE
+  return { valid: false, message: "Not implemented yet" };
+}
+
+
+// ----------------------------------------------------------------
+// FUNCTION 3 — parseUserAge(raw)
+//
+// CONCEPTS: try/catch, type coercion, Number(), parseInt, RangeError
+//
+// Takes a raw string input and returns a valid integer age.
+// Throws descriptive errors for bad input.
+//
+// Rules:
+//   • If raw is null or undefined, throw TypeError: "Age is required"
+//   • Convert raw to a number (hint: Number() or parseInt — which
+//     handles "28px"? which handles "28.9"?)
+//   • If result is NaN, throw TypeError: "Age must be a number"
+//   • If result < 13,  throw RangeError: "Must be at least 13"
+//   • If result > 120, throw RangeError: "Age seems unrealistic"
+//   • Return the integer value (use Math.floor or parseInt)
+//
+// EXPECTED (wrap in try/catch when testing):
+//   parseUserAge("28")    → 28
+//   parseUserAge("28.9")  → 28
+//   parseUserAge(null)    → throws TypeError("Age is required")
+//   parseUserAge("abc")   → throws TypeError("Age must be a number")
+//   parseUserAge("10")    → throws RangeError("Must be at least 13")
+// ----------------------------------------------------------------
+function parseUserAge(raw) {
+  // YOUR CODE HERE
+}
+
+
+// ----------------------------------------------------------------
+// FUNCTION 4 — createUserRecord(formData)
+//
+// CONCEPTS: const/let, destructuring-lite, validation, throw, return
+//
+// formData is an object: { username, email, age, role }
+// Returns a frozen user record object if all fields pass validation.
+// Throws an Error with a helpful message if anything is invalid.
+//
+// Rules:
+//   1. Validate each field using validateField() — throw on first failure
+//   2. Parse the age using parseUserAge() — let the error bubble up
+//   3. Build the record using CONST (not let — it won't be reassigned):
+//        {
+//          username : string (trimmed, lowercased),
+//          email    : string (trimmed, lowercased),
+//          age      : number,
+//          role     : string,
+//          createdAt: new Date().toISOString(),
+//          id       : "user_" + Date.now()
+//        }
+//   4. Return Object.freeze(record) — demonstrate const + immutability
+//
+// EXPECTED:
+//   createUserRecord({ username:"Allen", email:"a@b.com", age:"28", role:"developer" })
+//   → { username:"allen", email:"a@b.com", age:28, role:"developer", createdAt:"...", id:"user_..." }
+//
+//   createUserRecord({ username:"x", ... }) → throws Error("Must be 3–20 characters")
+// ----------------------------------------------------------------
+function createUserRecord(formData) {
+  // YOUR CODE HERE
+}
+
+
+// ================================================================
+//  ↓↓↓  UI WIRING — DO NOT EDIT BELOW THIS LINE  ↓↓↓
+//  This section connects your functions to the form.
+//  Reading it is encouraged — you'll see real DOM event patterns.
+// ================================================================
+
+const fields  = ["username","email","age","role"];
+const state   = { username:false, email:false, age:false, role:false };
+const cons    = document.getElementById("console-out");
+let   logCount = 0;
+
+function log(tag, tagClass, msg) {
+  const line = document.createElement("div");
+  line.className = "log-line";
+  line.innerHTML = `<span class="log-tag ${tagClass}">${tag}</span><span class="log-msg">${msg}</span>`;
+  if (logCount === 0) cons.innerHTML = "";
+  cons.appendChild(line);
+  cons.scrollTop = cons.scrollHeight;
+  logCount++;
+}
+
+function lightChip(concept) {
+  document.querySelectorAll(`.concept-chip[data-concept="${concept}"]`)
+    .forEach(c => c.classList.add("lit"));
+}
+
+function updateSubmitBtn() {
+  document.getElementById("btn-submit").disabled = !fields.every(f => state[f]);
+}
+
+fields.forEach(id => {
+  const el  = document.getElementById(`f-${id}`);
+  const hint = document.getElementById(`h-${id}`);
+
+  const handle = () => {
+    const val = el.value;
+
+    // Run getTypeInfo
+    try {
+      const info = getTypeInfo(val);
+      if (info && typeof info.type !== "undefined") {
+        lightChip("typeof");
+        log("TYPEOF", "tag-typeof", `getTypeInfo("${val.substring(0,20)}") → type: <span class="log-val">"${info.type}"</span>`);
+      }
+    } catch(e) {}
+
+    // Run validateField
+    try {
+      const result = validateField(id, val);
+      if (result && typeof result.valid !== "undefined") {
+        lightChip("ternary"); lightChip("nullish"); lightChip("scope"); lightChip("const-let");
+        if (result.valid) {
+          el.className = "valid";
+          hint.className = "field-hint ok";
+          hint.textContent = "✓ " + (result.message || "Looks good!");
+          state[id] = true;
+          log("VALID", "tag-ok", `validateField("${id}") → <span class="log-val">true</span> — ${result.message}`);
+        } else {
+          el.className = "invalid";
+          hint.className = "field-hint err";
+          hint.textContent = result.message;
+          state[id] = false;
+          log("INVALID", "tag-error", `validateField("${id}") → <span class="log-val">false</span> — ${result.message}`);
+        }
+      }
+    } catch(e) {
+      log("ERROR", "tag-error", e.message);
+    }
+
+    if (id === "age") {
+      try {
+        const parsed = parseUserAge(val);
+        lightChip("trycatch"); lightChip("coercion");
+        log("PARSE", "tag-ok", `parseUserAge("${val}") → <span class="log-val">${parsed}</span>`);
+      } catch(e) {
+        lightChip("trycatch"); lightChip("throw");
+        log("THROW", "tag-error", `parseUserAge threw: <span class="log-val">${e.constructor.name}: ${e.message}</span>`);
+      }
+    }
+
+    updateSubmitBtn();
+  };
+
+  el.addEventListener("input",  handle);
+  el.addEventListener("change", handle);
+});
+
+document.getElementById("btn-submit").addEventListener("click", () => {
+  const formData = {
+    username : document.getElementById("f-username").value,
+    email    : document.getElementById("f-email").value,
+    age      : document.getElementById("f-age").value,
+    role     : document.getElementById("f-role").value,
+  };
+  try {
+    const record = createUserRecord(formData);
+    lightChip("coercion"); lightChip("throw"); lightChip("trycatch");
+    log("SUCCESS", "tag-ok", "createUserRecord() returned a frozen object!");
+    log("CONST", "tag-typeof", `Object.isFrozen(record) → <span class="log-val">${Object.isFrozen(record)}</span>`);
+    log("ID", "tag-info", `id: <span class="log-val">${record.id}</span>`);
+    log("CREATED", "tag-info", `createdAt: <span class="log-val">${record.createdAt}</span>`);
+
+    // Render user card
+    const initials = record.username.slice(0,2).toUpperCase();
+    document.getElementById("uc-initials").textContent   = initials;
+    document.getElementById("uc-name").textContent       = record.username;
+    document.getElementById("uc-email").textContent      = record.email;
+    document.getElementById("uc-age").textContent        = record.age;
+    document.getElementById("uc-type-badge").textContent = `typeof age: ${typeof record.age}`;
+    document.getElementById("uc-scope-badge").textContent = "const + frozen";
+    document.getElementById("user-card").classList.add("show");
+
+  } catch(e) {
+    log("ERROR", "tag-error", `createUserRecord threw: ${e.message}`);
+  }
+});
+</script>
+</body>
+</html>
